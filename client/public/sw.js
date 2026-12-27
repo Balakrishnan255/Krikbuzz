@@ -1,4 +1,4 @@
-const CACHE_NAME = 'krikbuzz-shell-v1';
+const CACHE_NAME = 'krikbuzz-shell-v2';
 const SHELL_URLS = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +19,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) {
+  if (
+    request.method !== 'GET' ||
+    url.pathname === '/health' ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/ws')
+  ) {
     return;
   }
   event.respondWith(
