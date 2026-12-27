@@ -3,13 +3,16 @@ import {
   apiRequest,
   buildWsUrl,
   cacheMatchSnapshot,
+  cacheScorecard,
   clearAuth,
   loadAuth,
   loadCachedMatch,
+  loadCachedScorecard,
   saveAuth,
 } from './api.js';
 import AuthModal from './components/AuthModal.jsx';
 import Scoreboard from './components/Scoreboard.jsx';
+import ScorecardPanel from './components/ScorecardPanel.jsx';
 import BallFeed from './components/BallFeed.jsx';
 import PredictionsPanel from './components/PredictionsPanel.jsx';
 import ChatPanel from './components/ChatPanel.jsx';
@@ -18,6 +21,7 @@ import AskPanel from './components/AskPanel.jsx';
 const MATCH_ID = 'demo';
 const TABS = [
   { id: 'feed', label: 'Feed' },
+  { id: 'scorecard', label: 'Scorecard' },
   { id: 'predict', label: 'Predict' },
   { id: 'chat', label: 'Chat' },
   { id: 'ask', label: 'Ask' },
@@ -29,6 +33,7 @@ export default function App() {
   const [authNotice, setAuthNotice] = useState('');
 
   const [match, setMatch] = useState(() => loadCachedMatch());
+  const [scorecard, setScorecard] = useState(() => loadCachedScorecard());
   const [balls, setBalls] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
@@ -43,6 +48,24 @@ export default function App() {
 
   const lastSeqRef = useRef(null);
   const seenSeqsRef = useRef(new Set());
+  const scorecardTimerRef = useRef(null);
+
+  const refreshScorecard = useCallback(async () => {
+    try {
+      const data = await apiRequest(`/api/matches/${MATCH_ID}/scorecard`);
+      setScorecard(data);
+      cacheScorecard(data);
+    } catch {
+      // Keep last cached scorecard when offline or on transient error.
+    }
+  }, []);
+
+  const scheduleScorecardRefresh = useCallback(() => {
+    clearTimeout(scorecardTimerRef.current);
+    scorecardTimerRef.current = setTimeout(() => {
+      refreshScorecard();
+    }, 250);
+  }, [refreshScorecard]);
 
   const handleUnauthorized = useCallback(() => {
     clearAuth();
@@ -85,8 +108,9 @@ export default function App() {
     let cancelled = false;
     async function loadInitial() {
       try {
-        const [matchData, lbData, chatData, summaryData] = await Promise.all([
+        const [matchData, scData, lbData, chatData, summaryData] = await Promise.all([
           apiRequest('/api/matches'),
+          apiRequest(`/api/matches/${MATCH_ID}/scorecard`),
           apiRequest(`/api/matches/${MATCH_ID}/leaderboard`),
           apiRequest(`/api/matches/${MATCH_ID}/chat`),
           apiRequest(`/api/matches/${MATCH_ID}/summary`),
@@ -97,6 +121,8 @@ export default function App() {
           setMatch(found);
           cacheMatchSnapshot(found);
         }
+        setScorecard(scData);
+        cacheScorecard(scData);
         setLeaderboard(lbData.leaderboard || []);
         setChatMessages(chatData.messages || []);
         setSummary(summaryData.summary || null);
@@ -199,6 +225,7 @@ export default function App() {
             cacheMatchSnapshot(updated);
             return updated;
           });
+          scheduleScorecardRefresh();
           return;
         }
 
@@ -241,9 +268,10 @@ export default function App() {
     return () => {
       unmounted = true;
       clearTimeout(reconnectTimer);
+      clearTimeout(scorecardTimerRef.current);
       ws?.close();
     };
-  }, []);
+  }, [scheduleScorecardRefresh]);
 
   async function handleSimulate() {
     if (!auth) return;
@@ -330,8 +358,13 @@ export default function App() {
         </nav>
 
         <div className="layout">
-          <div className={`panel-primary ${activeTab !== 'feed' ? 'mobile-hidden' : ''}`}>
-            <BallFeed balls={balls} loading={loading} error={loadError} summary={summary} />
+          <div className="panel-primary">
+            <div className={activeTab !== 'scorecard' ? 'mobile-hidden' : ''}>
+              <ScorecardPanel scorecard={scorecard} loading={loading} />
+            </div>
+            <div className={activeTab !== 'feed' ? 'mobile-hidden' : ''}>
+              <BallFeed balls={balls} loading={loading} error={loadError} summary={summary} />
+            </div>
           </div>
 
           <div className="panel-secondary">

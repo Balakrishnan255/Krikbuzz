@@ -249,6 +249,17 @@ describe('Phase 2: Simulator & Match Endpoints', () => {
     assert.equal(matchesRes.status, 200);
     assert.equal(matchesRes.body.matches[0].id, 'demo');
     assert.equal(matchesRes.body.matches[0].gameNo, 2);
+
+    // GET /api/matches/demo/scorecard computes batting, bowling, extras & FoW
+    const scRes = await req('/api/matches/demo/scorecard');
+    assert.equal(scRes.status, 200);
+    assert.equal(scRes.body.gameNo, 2);
+    assert.ok(scRes.body.innings.length >= 1);
+    const inn1 = scRes.body.innings[0];
+    assert.ok(Array.isArray(inn1.batters) && inn1.batters.length >= 2);
+    assert.ok(Array.isArray(inn1.bowlers) && inn1.bowlers.length >= 1);
+    assert.equal(typeof inn1.extras.total, 'number');
+    assert.ok(Array.isArray(inn1.fallOfWickets));
   });
 
   it('PostgreSQL advisory lock allows only one simulator leader at a time', async () => {

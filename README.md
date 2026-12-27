@@ -29,6 +29,7 @@ Mobile-first, real-time cricket match centre with AI commentary, moderated fan c
 | `POST` | `/api/auth/signup` | Public | `{email,password,name}` → `{token,user}` (always `role: "fan"`) |
 | `POST` | `/api/auth/login` | Public | `{email,password}` → `{token,user}` |
 | `GET` | `/api/matches` | Public | Lists matches with live scoreboard state |
+| `GET` | `/api/matches/:id/scorecard` | Public | Full batting, bowling, extras & fall of wickets per innings (current game) |
 | `GET` | `/api/matches/:id/balls?since=<seq>` | Public | `{balls:[...]}` — all balls after `seq` (or current innings if omitted) |
 | `WS` | `/ws?matchId=<id>&since=<seq>` | Public | JSON frames with `"type":"ball"` and increasing integer `"seq"` |
 | `POST` | `/api/matches/:id/predictions` | Bearer | `{innings,over,bucket}` (`"0-5"`, `"6-10"`, `"11+"`) |

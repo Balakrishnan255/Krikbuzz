@@ -1,6 +1,7 @@
 const TOKEN_KEY = 'krikbuzz_token';
 const USER_KEY = 'krikbuzz_user';
 const CACHE_MATCH_KEY = 'krikbuzz_cached_match';
+const CACHE_SCORECARD_KEY = 'krikbuzz_cached_scorecard';
 
 export function loadAuth() {
   try {
@@ -34,6 +35,23 @@ export function cacheMatchSnapshot(match) {
 export function loadCachedMatch() {
   try {
     const raw = localStorage.getItem(CACHE_MATCH_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cacheScorecard(scorecard) {
+  try {
+    localStorage.setItem(CACHE_SCORECARD_KEY, JSON.stringify(scorecard));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function loadCachedScorecard() {
+  try {
+    const raw = localStorage.getItem(CACHE_SCORECARD_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
