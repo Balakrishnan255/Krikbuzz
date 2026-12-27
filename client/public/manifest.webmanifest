@@ -1,0 +1,17 @@
+{
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Real-time mobile-first cricket match centre with AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1914",
+  "theme_color": "#0b4f3a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
