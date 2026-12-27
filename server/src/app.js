@@ -31,6 +31,13 @@ export function createApp({ pubsub = null, rateLimiter = null } = {}) {
     res.json({ status: 'ok' });
   });
 
+  app.get('/health', (_req, res) => {
+    res.status(200).json({
+      status: 'OK',
+      message: 'Krikbuzz backend is running',
+    });
+  });
+
   app.use('/api/auth', authRoutes);
   app.use('/api/matches', matchRoutes);
   app.use('/api/matches', predictionRoutes);

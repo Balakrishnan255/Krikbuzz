@@ -57,6 +57,15 @@ describe('Phase 1: Database & Auth', () => {
     assert.deepEqual(res.body, { status: 'ok' });
   });
 
+  it('GET /health returns 200 OK for uptime monitors', async () => {
+    const res = await req('/health');
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, {
+      status: 'OK',
+      message: 'Krikbuzz backend is running',
+    });
+  });
+
   it('signup always creates a fan even if role=admin is passed, and hashes password', async () => {
     const res = await req('/api/auth/signup', {
       method: 'POST',
