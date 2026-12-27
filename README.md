@@ -71,6 +71,8 @@ npm run loadtest    # Connects 50 WS clients and verifies < 1s delivery of a liv
 
 ## Architecture
 
+See [Architecture.md](Architecture.md) for full Mermaid diagrams, data model constraints, WebSocket reconnect sequence, prediction locking, AI grounding, and scaling analysis.
+
 ```text
 React + Vite Client (PWA)
    │  REST (/api/*) + WebSocket (/ws?matchId=demo&since=<seq>)
