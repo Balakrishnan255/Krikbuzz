@@ -40,6 +40,50 @@ Mobile-first, real-time cricket match centre with AI commentary, moderated fan c
 
 ---
 
+## Live Demo & Test Logins
+
+- **Live URL:** https://krikbuzz-live-ah29.onrender.com (Render Free tier — first wake-up after sleep may take ~50s)
+- **Fan account:** Click **Sign in → Create account** (or `POST /api/auth/signup`) to create a fan account immediately. Signup always assigns `role: "fan"`.
+- **Admin account (local `.env.example` defaults):**
+  - Email: `admin@krikbuzz.local`
+  - Password: `admin-change-me`
+  - On **Render**, `ADMIN_PASSWORD` is auto-generated securely (`generateValue: true` in `render.yaml`); view/rotate it in the Render dashboard under **Environment** (never committed to Git).
+
+---
+
+## Feature Status
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Auth (`signup`, `login`, logout, expired JWT) | Done | `fan`/`admin` server-enforced, bcrypt hashes, Bearer JWT |
+| Continuous `demo` simulator + single-leader lock | Done | Every `2.5s`, monotonic `seq`, `game_no` rollover, `pg_try_advisory_lock` |
+| Live scoreboard & full batting/bowling scorecard | Done | Wides, no-balls, strike rotation, all out, chase, FoW, extras |
+| WebSocket + Redis/Valkey pub/sub reconnect | Done | Replay-then-live buffering, zero gaps/duplicates, verified live on Render |
+| First-time load current innings only | Done | `GET /api/matches/:id/balls` & `/ws` scope to current innings unless `since` is passed |
+| Race-safe over predictions & live leaderboard | Done | `SELECT ... FOR UPDATE`, DB unique constraint, `10`/`3`/`0` scoring |
+| Realtime fan chat (`429` rate limit, `422` moderation) | Done | Redis sorted-set `5/10s` limiter + word-list/AI moderation |
+| AI commentary, Ask the match & 3-highlight summary | Done | Grounded in DB facts with template/rule fallbacks; set `LLM_API_KEY` on Render for live Groq/Gemini |
+| Responsive accessible UI | Done | Mobile-first tabs, keyboard nav, `aria-live`, loading/empty/error states |
+| Automated tests & 50-client load test | Done | `25/25` unit/contract tests passing; 50 WS clients max `73ms` locally |
+| **Bonus:** Offline scorecard PWA | Done | `manifest.webmanifest`, `sw.js`, `localStorage` snapshot |
+| **Bonus:** Voice "Ask" | Done | Browser Web Speech API (`SpeechRecognition`) button when supported |
+| **Bonus:** Wicket push notifications | Not started | Optional future enhancement |
+
+---
+
+## AI Usage Log
+
+Built with assistance from **Antigravity** (AI coding assistant):
+- **Used for:** Scaffolding the monorepo structure, PostgreSQL schema/migrations, pure cricket scoring engine, WebSocket replay-then-live buffering, prediction row-locking, React + Vite UI components, Docker/Render deployment config, test suites, load test script, and documentation (`README.md`, `ARCHITECTURE.md`).
+- **Bugs caught & fixed during verification:**
+  - Parallel `node --test` DB collisions fixed with `--test-concurrency=1`.
+  - Chat rate-limit vs. moderation test order fixed to verify `429` protects LLM quota from spam.
+  - `node-redis` infinite startup retry fixed with bounded `connectTimeout` + fallback so startup never hangs.
+  - Render PostgreSQL SSL and Valkey `rediss://` TLS auto-detection added to `pool.js` and `pubsub.js`.
+  - Live production smoke tests verified via HTTP and WSS against Render (`https://krikbuzz-live-ah29.onrender.com`).
+
+---
+
 ## Quick Start (Local)
 
 ```bash
@@ -72,7 +116,7 @@ npm run loadtest    # Connects 50 WS clients and verifies < 1s delivery of a liv
 
 ## Architecture
 
-See [Architecture.md](Architecture.md) for full Mermaid diagrams, data model constraints, WebSocket reconnect sequence, prediction locking, AI grounding, and scaling analysis.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for full Mermaid diagrams, data model constraints, WebSocket reconnect sequence, prediction locking, AI grounding, trade-offs, and scaling analysis.
 
 ```text
 React + Vite Client (PWA)

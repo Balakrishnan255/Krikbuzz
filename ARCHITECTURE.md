@@ -156,7 +156,19 @@ Every AI feature has a strict timeout (`LLM_TIMEOUT_MS`), never blocks the live 
 
 ---
 
-## 6. What Breaks First at 100,000 Fans?
+## 6. Key Trade-offs
+
+| Decision | Benefit | Trade-off |
+| --- | --- | --- |
+| **Single-service Docker deploy** (Express serves `client/dist`) | Zero CORS/routing friction, single Render web service, simple local/prod parity | UI and API scale together rather than independently on a CDN |
+| **PostgreSQL advisory lock** for simulator leadership | Zero extra coordination infra; lock auto-releases on crash | Couples leader election to the primary Postgres connection |
+| **Row lock (`SELECT ... FOR UPDATE`)** on `matches` | Simple, provably race-free predictions vs. ball 1 inside one ACID transaction | Contention rises on a single match row at massive burst concurrency (see #5 below) |
+| **Scorecard & Ask computed on demand from `balls`** | Single source of truth; impossible for stats/scorecard to drift out of sync | Slightly more read CPU at scale (mitigated by caching/read replicas) |
+| **Deterministic fallbacks for every AI feature** | Live feed never blocks or breaks when `LLM_API_KEY` is absent or rate-limited | Fallback commentary/routing is less expressive than a live LLM |
+
+---
+
+## 7. What Breaks First at 100,000 Fans?
 
 Ranked by what hits its limit first:
 
